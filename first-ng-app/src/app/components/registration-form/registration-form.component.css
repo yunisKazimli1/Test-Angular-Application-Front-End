@@ -1,0 +1,268 @@
+:host {
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #3b82f6;
+  --primary-weak: #e8f0fe;
+  --success: #10b981;
+  --warn: #ef4444;
+  --ring: rgba(59, 130, 246, 0.35);
+  --border: #e5e7eb;
+  --shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+  display: block;
+  background: var(--bg);
+  color: var(--text);
+  padding: clamp(16px, 3vw, 32px);
+  min-height: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --bg: #0b1020;
+    --card: #0f172a;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --primary-weak: #0b2350;
+    --border: #233053;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+}
+
+form {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.steps button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--card), rgba(0,0,0,0.02));
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: .2px;
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, background .2s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.steps button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0,0,0,.08);
+}
+
+.steps button.active {
+  border-color: rgba(59,130,246,.45);
+  background: radial-gradient(120% 160% at 50% 0%, var(--primary-weak) 0%, var(--card) 60%);
+  color: var(--text);
+}
+
+.steps button.done {
+  background: linear-gradient(180deg, rgba(16,185,129,.12), transparent);
+  border-color: rgba(16,185,129,.35);
+  color: var(--text);
+}
+
+.steps button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.steps::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--border), var(--border));
+  z-index: 0;
+}
+.steps button { z-index: 1; }
+
+.step {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px 20px;
+  margin-top: 10px;
+  animation: fadeIn .32s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 720px) {
+  .step {
+    grid-template-columns: 1fr;
+  }
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+input:not([type="checkbox"]), select {
+  appearance: none;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  font-size: 15px;
+}
+
+input[type="checkbox"] {
+  appearance: auto;
+  width: auto;
+  height: auto;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+select {
+  padding-right: 38px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+
+input:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 6px var(--ring);
+}
+
+input:hover, select:hover {
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+}
+
+input:disabled, select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--warn) 25%, transparent);
+}
+
+.err {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+  margin-bottom: 2px;
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.step pre {
+  grid-column: 1 / -1;
+  background: linear-gradient(180deg, rgba(59,130,246,.06), transparent 120%);
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow: auto;
+  font-size: 13px;
+}
+
+.nav {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.nav button {
+  position: relative;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--card), rgba(0,0,0,.02));
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: .2px;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease, opacity .2s ease;
+}
+
+.nav button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0,0,0,.08);
+}
+
+.nav button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.nav button[type="submit"],
+.nav button:not([disabled]):last-child {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+
+.nav button[type="submit"] {
+  background:
+    radial-gradient(140% 160% at 50% 0%, var(--primary-weak) 0%, transparent 60%),
+    linear-gradient(180deg, var(--card), rgba(0,0,0,.02));
+}
+
+.nav button[disabled] {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.helper {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.center {
+  display: grid;
+  place-items: center;
+}
+
+.steps button.active.done,
+.steps button.done:hover {
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+}
+
+form {
+  transition: height .25s ease;
+}

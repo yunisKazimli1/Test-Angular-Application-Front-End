@@ -1,0 +1,151 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="steps">
+    <button
+      *ngFor="let s of steps; let i = index"
+      type="button"
+      [class.active]="i === currentStep"
+      [class.done]="i < currentStep"
+      (click)="goTo(i)">
+      {{ i + 1 }}. {{ s.label }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="currentStep === 0">
+  <div formGroupName="company" class="step">
+
+    <label>Firmenname
+      <input formControlName="name" placeholder="Firmenname eingeben" />
+    </label>
+    <div class="err" *ngIf="form.get('company.name')?.touched && form.get('company.name')?.invalid">
+      Firmenname ist erforderlich.
+    </div>
+
+    <label>Branche
+    <select formControlName="industry">
+        <option value="" disabled>Bitte auswählen</option>
+        <option *ngFor="let b of branches" [value]="b.id">{{ b.name }}</option>
+    </select>
+    </label>
+
+    <div class="err" *ngIf="form.get('company.industry')?.touched && form.get('company.industry')?.invalid && !branchesLoadFailed">
+    Branche ist erforderlich.
+    </div>
+
+    <div class="err" *ngIf="branchesLoadFailed">
+    Fehler beim Laden der Branchen. Bitte später erneut versuchen.
+    </div>
+
+
+  </div>
+</ng-container>
+
+  <ng-container *ngIf="currentStep === 1">
+    <div formGroupName="user" class="step">
+      <label>Vorname
+        <input formControlName="firstName" />
+      </label>
+      <div class="err" *ngIf="form.get('user.firstName')?.touched && form.get('user.firstName')?.invalid">
+        Vorname ist erforderlich.
+      </div>
+
+    <label>Nachname
+        <input formControlName="lastName" />
+    </label>
+    <div class="err" *ngIf="form.get('user.lastName')?.touched && form.get('user.lastName')?.invalid">
+        Nachname ist erforderlich.
+    </div>
+
+    <label>Nutzername
+  <input formControlName="username" />
+    </label>
+
+    <div class="err"
+        *ngIf="form.get('user.username')?.touched && form.get('user.username')?.hasError('required')">
+    Bitte geben Sie einen Nutzernamen ein.
+    </div>
+
+    <div class="err"
+        *ngIf="form.get('user.username')?.touched && form.get('user.username')?.hasError('minlength')">
+    Der Nutzername muss mindestens 3 Zeichen lang sein.
+    </div>
+
+    <div class="err"
+        *ngIf="form.get('user.username')?.touched && form.get('user.username')?.hasError('usernameIsNotUnique')">
+    Dieser Nutzername ist bereits vergeben.
+    </div>
+
+    <div class="err"
+        *ngIf="form.get('user.username')?.touched && form.get('user.username')?.hasError('usernameCheckFailed')">
+    Überprüfung des Nutzernamens fehlgeschlagen. Bitte später erneut versuchen.
+    </div>
+
+      <label>E-Mail
+        <input formControlName="email" type="email" />
+      </label>
+
+      <div class="err" *ngIf="form.get('user.email')?.touched && form.get('user.email')?.invalid">
+        E-mail ist falsch.
+      </div>
+
+      <label>Passwort
+        <input formControlName="password" type="password" />
+      </label>
+      <div class="err" *ngIf="form.get('user.password')?.touched && form.get('user.password')?.invalid">
+        Mind. 8 Zeichen.
+      </div>
+
+      <label>Passwort Wiederholung
+        <input formControlName="passwordWiederholung" type="password" />
+      </label>
+
+      <div class="err"
+           *ngIf="form.get('user')?.hasError('passwordMismatch') &&
+                  (form.get('user.passwordWiederholung')?.touched || form.get('user.password')?.touched)">
+        Passwörter stimmen nicht überein.
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="currentStep === 2">
+    <div class="step">
+      <h3>Zusammenfassung</h3>
+      <p>Bitte prüfen Sie Ihre Angaben.</p>
+      <h4>Firma</h4>
+      <pre>{{ {name: form.value.company?.name, industry: industryName} | json }}</pre>
+      <h4>Nutzer</h4>
+      <pre>{{ { firstName: form.value.user?.firstName, lastName: form.value.user?.lastName, username: form.value.user?.username, email: form.value.user?.email } | json }}</pre>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="currentStep === 3">
+    <div formGroupName="terms" class="step">
+        <label>
+        <input type="checkbox" formControlName="agb" />
+        Ich habe die <a href="https://www.domeba.com/en/privacy-policy/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">AGB</a> gelesen und akzeptiere sie. *
+        </label>
+        <div class="err" *ngIf="form.get('terms.agb')?.touched && form.get('terms.agb')?.invalid">
+        Bitte AGB akzeptieren.
+        </div>
+
+        <label>
+        <input type="checkbox" formControlName="privacy" />
+        Ich habe die <a href="https://www.domeba.com/en/privacy-policy/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> gelesen und akzeptiere sie. *
+        </label>
+        <div class="err" *ngIf="form.get('terms.privacy')?.touched && form.get('terms.privacy')?.invalid">
+        Bitte Datenschutzerklärung akzeptieren.
+        </div>
+    </div>
+    </ng-container>
+
+  <div class="nav">
+    <button type="button" (click)="prev()" [disabled]="currentStep === 0">Zurück</button>
+    <button
+      type="button"
+      (click)="next()"
+      *ngIf="currentStep < steps.length - 1"
+      [disabled]="!canGoNext()">
+      Weiter
+    </button>
+    <button type="submit" *ngIf="currentStep === steps.length - 1">Speichern</button>
+  </div>
+</form>
